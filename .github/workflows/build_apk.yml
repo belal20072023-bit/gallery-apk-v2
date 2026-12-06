@@ -30,6 +30,7 @@ jobs:
           flutter create --platforms=android gallery_apk_v2
           cp pubspec.yaml gallery_apk_v2/pubspec.yaml
           cp -r lib gallery_apk_v2/
+          find gallery_apk_v2/android -type f \( -name "*.gradle" -o -name "*.kts" \) -exec sed -i "s/<latest-version>/1.9.24/g; s/1\.7\.[0-9]\+/1.9.24/g; s/1\.8\.[0-9]\+/1.9.24/g; s/compileSdk = [0-9]\+/compileSdk = 34/g; s/compileSdkVersion [0-9]\+/compileSdkVersion 34/g" {} +
 
       - name: Install dependencies
         working-directory: gallery_apk_v2
@@ -37,7 +38,7 @@ jobs:
 
       - name: Build release APK
         working-directory: gallery_apk_v2
-        run: flutter build apk --release --verbose > build_log.txt 2>&1 || (grep -iE "error:|exception|failed|compileSdk|namespace|kotlin" build_log.txt | tail -n 35; exit 1)
+        run: flutter build apk --release > build_log.txt 2>&1 || (grep -iE "error:|exception|failed|kotlin|sdk|plugin" build_log.txt | tail -n 30; exit 1)
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
