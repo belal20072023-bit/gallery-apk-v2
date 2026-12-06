@@ -30,6 +30,8 @@ jobs:
           flutter create --platforms=android gallery_apk_v2
           cp pubspec.yaml gallery_apk_v2/pubspec.yaml
           cp -r lib gallery_apk_v2/
+          sed -i "s/ext.kotlin_version = .*/ext.kotlin_version = '1.9.24'/" gallery_apk_v2/android/build.gradle
+          sed -i "s/compileSdk = .*/compileSdk = 34/" gallery_apk_v2/android/app/build.gradle || true
 
       - name: Install dependencies
         working-directory: gallery_apk_v2
