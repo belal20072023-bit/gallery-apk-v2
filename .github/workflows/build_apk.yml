@@ -26,16 +26,21 @@ jobs:
           channel: 'stable'
 
       - name: Refresh Android project
-        run: flutter create --platforms=android .
+        run: |
+          flutter create --platforms=android gallery_apk_v2
+          cp pubspec.yaml gallery_apk_v2/pubspec.yaml
+          cp -r lib gallery_apk_v2/
 
       - name: Install dependencies
+        working-directory: gallery_apk_v2
         run: flutter pub get
 
       - name: Build release APK
+        working-directory: gallery_apk_v2
         run: flutter build apk --release
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: app-release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: gallery_apk_v2/build/app/outputs/flutter-apk/app-release.apk
