@@ -30,6 +30,8 @@ jobs:
           flutter create --platforms=android gallery_apk_v2
           cp pubspec.yaml gallery_apk_v2/pubspec.yaml
           cp -r lib gallery_apk_v2/
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager --install "platforms;android-34" "build-tools;34.0.0" >/dev/null 2>&1 || true
           python3 -c '
           import re
 
@@ -48,6 +50,12 @@ jobs:
           txt_app = re.sub(r"compileSdk\s*=?\s*(flutter\.compileSdkVersion|\d+)", "compileSdk = 34", txt_app)
           txt_app = re.sub(r"targetSdk\s*=?\s*(flutter\.targetSdkVersion|\d+)", "targetSdk = 34", txt_app)
           open(p_app, "w").write(txt_app)
+
+          p_gp = "gallery_apk_v2/android/gradle.properties"
+          txt_gp = open(p_gp).read()
+          if "suppressUnsupportedCompileSdk" not in txt_gp:
+            txt_gp += "\nandroid.suppressUnsupportedCompileSdk=34\n"
+          open(p_gp, "w").write(txt_gp)
           '
 
       - name: Install dependencies
@@ -58,7 +66,7 @@ jobs:
         working-directory: gallery_apk_v2
         run: |
           flutter build apk --release --no-tree-shake-icons > build_log.txt 2>&1 || {
-            grep -n -B 15 -A 5 "FAILURE:\|What went wrong:\|Execution failed for task\|Compilation error" build_log.txt | tail -n 35
+            grep -n -B 15 -A 5 "FAILURE:\|What went wrong:\|Execution failed for task\|Compilation error\|ERROR:AAPT\|error: failed to load" build_log.txt | tail -n 35
             exit 1
           }
 
