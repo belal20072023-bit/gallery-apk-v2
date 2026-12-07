@@ -30,14 +30,6 @@ jobs:
           flutter create --platforms=android gallery_apk_v2
           cp pubspec.yaml gallery_apk_v2/pubspec.yaml
           cp -r lib gallery_apk_v2/
-          python3 -c '
-          p = "gallery_apk_v2/android/build.gradle"
-          txt = open(p).read()
-          txt = txt.replace("<latest-version>", "1.9.24")
-          if "ext.kotlin_version" not in txt:
-              txt = txt.replace("buildscript {\n", "buildscript {\n    ext.kotlin_version = \x271.9.24\x27\n", 1)
-          open(p, "w").write(txt)
-          '
 
       - name: Install dependencies
         working-directory: gallery_apk_v2
@@ -45,7 +37,11 @@ jobs:
 
       - name: Build release APK
         working-directory: gallery_apk_v2
-        run: flutter build apk --release > build_log.txt 2>&1 || (grep -iE "error:|exception|failed|kotlin" build_log.txt | tail -n 30; exit 1)
+        run: |
+          flutter build apk --release --stacktrace > build_log.txt 2>&1 || {
+            grep -n -A 15 "What went wrong:" build_log.txt || grep -n -E "^e: |Execution failed|Could not " build_log.txt | tail -n 30
+            exit 1
+          }
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
