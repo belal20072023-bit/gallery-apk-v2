@@ -32,10 +32,15 @@ jobs:
           cp -r lib gallery_apk_v2/
           python3 -c '
           import re
-          p = "gallery_apk_v2/pubspec.yaml"
-          txt = open(p).read()
-          txt = re.sub(r"shared_preferences:\s*[^\n]+", "shared_preferences: ^2.3.2", txt)
-          open(p, "w").write(txt)
+          p_pub = "gallery_apk_v2/pubspec.yaml"
+          txt_pub = open(p_pub).read()
+          txt_pub = re.sub(r"shared_preferences:\s*[^\n]+", "shared_preferences: ^2.3.2", txt_pub)
+          open(p_pub, "w").write(txt_pub)
+
+          p_set = "gallery_apk_v2/android/settings.gradle"
+          txt_set = open(p_set).read()
+          txt_set = re.sub(r"(id\s+[\"'\'']org\.jetbrains\.kotlin\.android[\"'\'']\s+version\s+[\"'\''])[^\"'\'']+([\"'\''])", r"\g<1>1.9.24\2", txt_set)
+          open(p_set, "w").write(txt_set)
           '
 
       - name: Install dependencies
@@ -44,7 +49,11 @@ jobs:
 
       - name: Build release APK
         working-directory: gallery_apk_v2
-        run: flutter build apk --release
+        run: |
+          flutter build apk --release > build_log.txt 2>&1 || {
+            grep -n -B 20 "Compilation error\|Execution failed for task" build_log.txt | tail -n 35
+            exit 1
+          }
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
