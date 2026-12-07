@@ -32,6 +32,7 @@ jobs:
           cp -r lib gallery_apk_v2/
           python3 -c '
           import re
+
           p_pub = "gallery_apk_v2/pubspec.yaml"
           txt_pub = open(p_pub).read()
           txt_pub = re.sub(r"shared_preferences:\s*[^\n]+", "shared_preferences: ^2.3.2", txt_pub)
@@ -39,8 +40,14 @@ jobs:
 
           p_set = "gallery_apk_v2/android/settings.gradle"
           txt_set = open(p_set).read()
-          txt_set = re.sub(r"(id\s+[\"'\'']org\.jetbrains\.kotlin\.android[\"'\'']\s+version\s+[\"'\''])[^\"'\'']+([\"'\''])", r"\g<1>1.9.24\2", txt_set)
+          txt_set = re.sub(r"(org\.jetbrains\.kotlin\.android[\"'\'']?\s+version\s+[\"'\''])[^\"'\'']+([\"'\''])", r"\g<1>1.9.24\2", txt_set)
           open(p_set, "w").write(txt_set)
+
+          p_app = "gallery_apk_v2/android/app/build.gradle"
+          txt_app = open(p_app).read()
+          txt_app = re.sub(r"compileSdk\s*=?\s*(flutter\.compileSdkVersion|\d+)", "compileSdk = 34", txt_app)
+          txt_app = re.sub(r"targetSdk\s*=?\s*(flutter\.targetSdkVersion|\d+)", "targetSdk = 34", txt_app)
+          open(p_app, "w").write(txt_app)
           '
 
       - name: Install dependencies
@@ -50,8 +57,8 @@ jobs:
       - name: Build release APK
         working-directory: gallery_apk_v2
         run: |
-          flutter build apk --release > build_log.txt 2>&1 || {
-            grep -n -B 20 "Compilation error\|Execution failed for task" build_log.txt | tail -n 35
+          flutter build apk --release --no-tree-shake-icons > build_log.txt 2>&1 || {
+            grep -n -B 15 -A 5 "FAILURE:\|What went wrong:\|Execution failed for task\|Compilation error" build_log.txt | tail -n 35
             exit 1
           }
 
