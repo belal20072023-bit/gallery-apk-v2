@@ -39,7 +39,7 @@ jobs:
         working-directory: gallery_apk_v2
         run: |
           flutter build apk --release > build_log.txt 2>&1 || {
-            grep -n -A 15 "What went wrong:" build_log.txt || grep -n -E "^e: |Execution failed|Could not " build_log.txt | tail -n 30
+            grep -n -B 25 "Compilation error" build_log.txt | tail -n 30
             exit 1
           }
 
