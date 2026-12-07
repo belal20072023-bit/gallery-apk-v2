@@ -30,6 +30,13 @@ jobs:
           flutter create --platforms=android gallery_apk_v2
           cp pubspec.yaml gallery_apk_v2/pubspec.yaml
           cp -r lib gallery_apk_v2/
+          python3 -c '
+          import re
+          p = "gallery_apk_v2/pubspec.yaml"
+          txt = open(p).read()
+          txt = re.sub(r"shared_preferences:\s*[^\n]+", "shared_preferences: ^2.3.2", txt)
+          open(p, "w").write(txt)
+          '
 
       - name: Install dependencies
         working-directory: gallery_apk_v2
@@ -37,11 +44,7 @@ jobs:
 
       - name: Build release APK
         working-directory: gallery_apk_v2
-        run: |
-          flutter build apk --release > build_log.txt 2>&1 || {
-            grep -n -B 25 "Compilation error" build_log.txt | tail -n 30
-            exit 1
-          }
+        run: flutter build apk --release
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
